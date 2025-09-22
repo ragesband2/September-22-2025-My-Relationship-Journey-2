@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Relationship Journey Table</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .table-container {
+            overflow-x: auto;
+            margin-bottom: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            background: linear-gradient(to right, #667eea, #764ba2);
+            color: white;
+            font-weight: bold;
+            position: sticky;
+            top: 0;
+        }
+
+        tr:hover {
+            background-color: #f5f5f5;
+        }
+
+        .cell-content {
+            cursor: pointer;
+            transition: all 0.3s ease;
+            padding: 10px;
+            border-radius: 5px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cell-content:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .image-container {
+            display: none;
+            margin-top: 10px;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .image-container img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        /* Animation classes */
+        .animate-text {
+            animation: textGlow 2s infinite alternate;
+        }
+
+        @keyframes textGlow {
+            0% { filter: hue-rotate(0deg) saturate(1); }
+            25% { filter: hue-rotate(90deg) saturate(1.5); }
+            50% { filter: hue-rotate(180deg) saturate(2); }
+            75% { filter: hue-rotate(270deg) saturate(1.5); }
+            100% { filter: hue-rotate(360deg) saturate(1); }
+        }
+
+        .glow-effect {
+            animation: glow 2s infinite alternate;
+        }
+
+        @keyframes glow {
+            0% { box-shadow: 0 0 5px #fff, 0 0 10px #fff; }
+            100% { box-shadow: 0 0 20px #fff, 0 0 30px #ff00de, 0 0 40px #ff00de; }
+        }
+
+        .voice-indicator {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            width: 12px;
+            height: 12px;
+            background: red;
+            border-radius: 50%;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .speaking .voice-indicator {
+            opacity: 1;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
+
+        .progress-bar {
+            height: 4px;
+            background: #eee;
+            border-radius: 2px;
+            margin-top: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(to right, #667eea, #764ba2);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        @media (max-width: 768px) {
+            table {
+                font-size: 14px;
+            }
+            
+            th, td {
+                padding: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>My Relationship Journey</h1>
+        
+        <div class="table-container">
+            <table id="journeyTable">
+                <thead>
+                    <tr>
+                        <th>Phase</th>
+                        <th>Message</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Original Messages -->
+                    <tr>
+                        <td>Moving On</td>
+                        <td class="cell-content" data-text="Guys bago ako kumanta dito sa livestream gusto ko sana malaman nyo na ginagawa ko ito para makamove on ng mabilis kayna ex." data-image="https://picsum.photos/seed/movingon1/300/200.jpg">Guys bago ako kumanta dito sa livestream gusto ko sana malaman nyo na ginagawa ko ito para makamove on ng mabilis kayna ex.</td>
+                        <td><button class="action-btn">Play Voice</button></td>
+                    </tr>
+                    <tr>
+                        <td>Understanding</td>
+                        <td class="cell-content" data-text="Gusto ko sana malaman nyo kahit mahirap mahalin ang close relationship wala nakong magagawa kung ang tadhana ng maykapal ay matuto mangalahati at mangalunya." data-image="https://picsum.photos/seed/understanding1/300/200.jpg">Gusto ko sana malaman nyo kahit mahirap mahalin ang close relationship wala nakong magagawa kung ang tadhana ng maykapal ay matuto mangalahati at mangalunya.</td>
+                        <td><button class="action-btn">Play Voice</button></td>
+                    </tr>
+                    <tr>
+                        <td>Cultural Perspective</td>
+                        <td class="cell-content" data-text="Kasi in the first place hindi naman naging kami. Kaya ok na sakin mambabae habambuhay kasi sa muslim people ang kaya lang pakasalin ay hanggang 4 na mga asawa na walang kahati sa iba." data-image="https://picsum.photos/seed/culture1/300/200.jpg">Kasi in the first place hindi naman naging kami. Kaya ok na sakin mambabae habambuhay kasi sa muslim people ang kaya lang pakasalin ay hanggang 4 na mga asawa na walang kahati sa iba.</td>
+                        <td><button class="action-btn">Play Voice</button></td>
+                    </tr>
+                    <tr>
+                        <td>Decision Making</td>
+                        <td class="cell-content" data-text="Ng sa ganun kapag may sabit yung kabila. 2 choices ako parin ba o sila na!" data-image="https://picsum.photos/seed/decision1/300/200.jpg">Ng sa ganun kapag may sabit yung kabila. 2 choices ako parin ba o sila na!</td>
+                        <td><button class="action-btn">Play Voice</button></td>
+                    </tr>
+                    <tr>
+                        <td>Commitment Reality</td>
+                        <td class="cell-content" data-text="Kasi sa una hindi naman mangangalahati ang babae kung sa tingin ito kaya nya magcommit sa isa lang." data-image="https://picsum.photos/seed/commitment1/300/200.jpg">Kasi sa una hindi naman mangangalahati ang babae kung sa tingin ito kaya nya magcommit sa isa lang.</td>
+                        <td><button class="action-btn">Play Voice</button></td>
+                    </tr>
+                    <tr>
+                        <td>Finality</td>
+                        <td class="cell-content" data-text="Pero ang tanong sila lamang ang pwede magdesisyon sa huli ang aking party ay akin." data-image="https://picsum.photos/seed/finality1/300/200.jpg">Pero ang tanong sila lamang ang pwede magdesisyon sa huli ang aking party ay akin.</td>
+                        <td><button class="action-btn">Play Voice</button></td>
+                    </tr>
+                    <tr>
+                        <td>Self Reflection</td>
+                        <td class="cell-content" data-text="Ngayon kung napatunayan kong sirang plaka paulit-ulit nalang ikot ko sa 1 is to 1 sya tanga hindi ako." data-image="https://picsum.photos/seed/reflection1/300/200.jpg">Ngayon kung napatunayan kong sirang plaka paulit-ulit nalang ikot ko sa 1 is to 1 sya tanga hindi ako.</td>
+                        <td><button class="action-btn">Play Voice</button></td>
+                    </tr>
+                    <tr>
+                        <td>New Beginnings</td>
+                        <td class="cell-content" data-text="Kaya pala nakakamove on mabilis ang isang tao kasi utak ang timpla kaya mabilis nila tayong kinalimutan kaya sa mga letra ng A-Z pagsabayan nyo na yung mga parties nayan." data-image="https://picsum.photos/seed/beginning1/300/200.jpg">Kaya pala nakakamove on mabilis ang isang tao kasi utak ang timpla kaya mabilis nila tayong kinalimutan kaya sa mga letra ng A-Z pagsabayan nyo na yung mga parties nayan.</td>
+                        <td><button class="action-btn">Play Voice</button></td>
+                    </tr>
+                    <tr>
+                        <td>Adultery Consequences</td>
+                        <td class="cell-content" data-text="Kasi kapag nangabit sila sa isla ng adultery kawawa ka kayna third party 50/50 wasak puso mo dun." data-image="https://picsum.photos/seed/adultery1/300/200.jpg">Kasi kapag nangabit sila sa isla ng adultery kawawa ka kayna third party 50/50 wasak puso mo dun.</td>
+                        <td><button class="action-btn">Play Voice</button></td>
+                    </tr>
+                    <tr>
+                        <td>Future Plans</td>
+                        <td class="cell-content" data-text="Kapag ang mga ex ko kinasal kayna third party mangangabit nalang ako habambuhay." data-image="https://picsum.photos/seed/plans1/300/200.jpg">Kapag ang mga ex ko kinasal kayna third party mangangabit nalang ako habambuhay.</td>
+                        <td><button class="action-btn">Play Voice</button></td>
+                    </tr>
+                    <tr>
+                        <td>Embracing Change</td>
+                        <td class="cell-content" data-text="Kaya sino tanga sila! Kaya team utak tayo para mabilis kalimutan sina ex! Yan kasalanan nila yun! 1 is to 1 kasi kasalanan mo yun" data-image="https://picsum.photos/seed/change1/300/200.jpg">Kaya sino tanga sila! Kaya team utak tayo para mabilis kalimutan sina ex! Yan kasalanan nila yun! 1 is to 1 kasi kasalanan mo yun</td>
+                        <td><button class="action-btn">Play Voice</button></td>
+                    </tr>
+                    <tr>
+                        <td>New Philosophy</td>
+                        <td class="cell-content" data-text="Kung ayaw mo na hanap ka iba Kasi 3 month rule para bagong taon bagong ex. Una nagsawa, pangalawa desisyon at pangatlo iwan si ex focus sa bago." data-image="https://picsum.photos/seed/philosophy1/300/200.jpg">Kung ayaw mo na hanap ka iba Kasi 3 month rule para bagong taon bagong ex. Una nagsawa, pangalwa desisyon at pangatlo iwan si ex focus sa bago.</td>
+                        <td><button class="action-btn">Play Voice</button></td>
+                    </tr>
+                    <tr>
+                        <td>Fate & Destiny</td>
+                        <td class="cell-content" data-text="Kasi yun naman talaga ang tama. Ang pinagtagpo pero hindi tinadhana." data-image="https://picsum.photos/seed/fate1/300/200.jpg">Kasi yun naman talaga ang tama. Ang pinagtagpo pero hindi tinadhana.</td>
+                        <td><button class="action-btn">Play Voice</button></td>
+                    </tr>
+                    <tr>
+                        <td>Birthday Goals</td>
+                        <td class="cell-content" data-text="Ngayon na malapit na ang birthday ko sa November magiging 26 nako 5 years countdown dadamihin natin  mga karelasyon natin  Sa edad 30 100 jowa ko. Sa edad 40 1K jowa ko Sa edad 50 1 milyon jowa ko Sa edad 60 1 bilyon jowa ko Sa edad 70-100 1 trillion jowa infinity kasi yun naman talaga yung tama kapag sinabi nina ex ninakawan ako ng 100 milyon ng mga exes ko magmove on na kayo kasi team utak concubinage kami vs adultery ex wasak siya hindi ko na sya mahal kaya mahal ko sila." data-image="https://picsum.photos/seed/goals1/300/200.jpg">Ngayon na malapit na ang birthday ko sa November magiging 26 nako 5 years countdown dadamihin natin  mga karelasyon natin  Sa edad 30 100 jowa ko. Sa edad 40 1K jowa ko Sa edad 50 1 milyon jowa ko Sa edad 60 1 bilyon jowa ko Sa edad 70-100 1 trillion jowa infinity kasi yun naman talaga yung tama kapag sinabi nina ex ninakawan ako ng 100 milyon ng mga exes ko magmove on na kayo kasi team utak concubinage kami vs adultery ex wasak siya hindi ko na sya mahal kaya mahal ko sila.</td>
+                        <td><button class="action-btn">Play Voice</button></td>
+                    </tr>
+                    <tr>
+                        <td>Love Triangle</td>
+                        <td class="cell-content" data-text="At yung mga bagong darating sila nayun hindi sina ex kasi kapag yung timpla ng puso nila wasak pati utak din burado na." data-image="https://picsum.photos/seed/triangle1/300/200.jpg">At yung mga bagong darating sila nayun hindi sina ex kasi kapag yung timpla ng puso nila wasak pati utak din burado na.</td>
+                        <td><button class="action-btn">Play Voice</button></td>
+                    </tr>
+                    <tr>
+                        <td>Happiness</td>
+                        <td class="cell-content" data-text="Pero kung gusto mo magkasyota habambuhay hayaan mong sila ang magkagusto sayo at sagutin mo na sila ng oo para wala kang pagsisisi na kapag dumating ang tamang tao talaga. Hindi ka nila sasaktan tadhana sila sayo. Sila lang wala ng iba. Sila ang gayuma wasak si ex. And they live happily ever after!" data-image="https://picsum.photos/seed/happy1/300/200.jpg">Pero kung gusto mo magkasyota habambuhay hayaan mong sila ang magkagusto sayo at sagutin mo na sila ng oo para wala kang pagsisisi na kapag dumating ang tamang tao talaga. Hindi ka nila sasaktan tadhana sila sayo. Sila lang wala ng iba. Sila ang gayuma wasak si ex. And they live happily ever after!</td>
+                        <td><button class="action-btn">Play Voice</button></td>
+                    </tr>
+                    
+                    <!-- NEW MESSAGES ADDED HERE -->
+                    <tr>
+                        <td>Personal Affirmations</td>
+                        <td class="cell-content" data-text="Mahal ko sina third party" data-image="https://picsum.photos/seed/thirdparty2/300/200.jpg">Mahal ko sina third party</td>
+                        <td><button class="action-btn">Play Voice</button></td>
+                    </tr>
+                    <tr>
+                        <td>Relationship Preferences</td>
+                        <td class="cell-content" data-text="Mahal ko si polygamy" data-image="https://picsum.photos/seed/polygamy1/300/200.jpg">Mahal ko si polygamy</td>
+                        <td><button class="action-btn">Play Voice</button></td>
+                    </tr>
+                    <tr>
+                        <td>Social Dynamics</td>
+                        <td class="cell-content" data-text="Mahal ko sina third wheel" data-image="https://picsum.photos/seed/thirdwheel1/300/200.jpg">Mahal ko sina third wheel</td>
+                        <td><button class="action-btn">Play Voice</button></td>
+                    </tr>
+                    <tr>
+                        <td>Rebound Relationships</td>
+                        <td class="cell-content" data-text="Mahal ko sina rebound" data-image="https://picsum.photos/seed/rebound1/300/200.jpg">Mahal ko sina rebound</td>
+                        <td><button class="action-btn">Play Voice</button></td>
+                    </tr>
+                    <tr>
+                        <td>Adultery Rejection</td>
+                        <td class="cell-content" data-text="Iwan na si ex adultery" data-image="https://picsum.photos/seed/adulteryreject1/300/200.jpg">Iwan na si ex adultery</td>
+                        <td><button class="action-btn">Play Voice</button></td>
+                    </tr>
+                    <tr>
+                        <td>Polygamy Preference</td>
+                        <td class="cell-content" data-text="Hanap ko si concubinage polygamy" data-image="https://picsum.photos/seed/polygamypref1/300/200.jpg">Hanap ko si concubinage polygamy</td>
+                        <td><button class="action-btn">Play Voice</button></td>
+                    </tr>
+                    <tr>
+                        <td>Legal Actions</td>
+                        <td class="cell-content" data-text="Iwan na si ex hanap ako ng iba" data-image="https://picsum.photos/seed/legal1/300/200.jpg">Iwan na si ex hanap ako ng iba</td>
+                        <td><button class="action-btn">Play Voice</button></td>
+                    </tr>
+                    <tr>
+                        <td>Divorce Papers</td>
+                        <td class="cell-content" data-text="File nako ng divorce papers at annulment" data-image="https://picsum.photos/seed/divorce1/300/200.jpg">File nako ng divorce papers at annulment</td>
+                        <td><button class="action-btn">Play Voice</button></td>
+                    </tr>
+                    <tr>
+                        <td>Ex Pursuit</td>
+                        <td class="cell-content" data-text="Iwan na si ex naghahabol" data-image="https://picsum.photos/seed/expursuit1/300/200.jpg">Iwan na si ex naghahabol</td>
+                        <td><button class="action-btn">Play Voice</button></td>
+                    </tr>
+                    <tr>
+                        <td>Side Relationship</td>
+                        <td class="cell-content" data-text="Mangangabit ako sa kabila" data-image="https://picsum.photos/seed/siderel1/300/200.jpg">Mangangabit ako sa kabila</td>
+                        <td><button class="action-btn">Play Voice</button></td>
+                    </tr>
+                    <tr>
+                        <td>Gender Identity</td>
+                        <td class="cell-content" data-text="Iwan na si ex nanlalaki" data-image="https://picsum.photos/seed/gender1/300/200.jpg">Iwan na si ex nanlalaki</td>
+                        <td><button class="action-btn">Play Voice</button></td>
+                    </tr>
+                    <tr>
+                        <td>Player Mentality</td>
+                        <td class="cell-content" data-text="Gusto ko maging babaero" data-image="https://picsum.photos/seed/player1/300/200.jpg">Gusto ko maging babaero</td>
+                        <td><button class="action-btn">Play Voice</button></td>
+                    </tr>
+                    <tr>
+                        <td>Third Party Love</td>
+                        <td class="cell-content" data-text="Iwan na si ex" data-image="https://picsum.photos/seed/ex3rd1/300/200.jpg">Iwan na si ex</td>
+                        <td><button class="action-btn">Play Voice</button></td>
+                    </tr>
+                    <tr>
+                        <td>Multiple Partners</td>
+                        <td class="cell-content" data-text="Mahal ko sina third party" data-image="https://picsum.photos/seed/multiple1/300/200.jpg">Mahal ko sina third party</td>
+                        <td><button class="action-btn">Play Voice</button></td>
+                    </tr>
+                    <tr>
+                        <td>Many Lovers</td>
+                        <td class="cell-content" data-text="Gusto ko ng maraming syota" data-image="https://picsum.photos/seed/manyl1/300/200.jpg">Gusto ko ng maraming syota</td>
+                        <td><button class="action-btn">Play Voice</button></td>
+                    </tr>
+                    <tr>
+                        <td>Single Life</td>
+                        <td class="cell-content" data-text="Gusto ko na mambabae" data-image="https://picsum.photos/seed/single1/300/200.jpg">Gusto ko na mambabae</td>
+                        <td><button class="action-btn">Play Voice</button></td>
+                    </tr>
+                    <tr>
+                        <td>Monogamy Rejection</td>
+                        <td class="cell-content" data-text="Ayoko na sa 1 is to 1" data-image="https://picsum.photos/seed/monorej1/300/200.jpg">Ayoko na sa 1 is to 1</td>
+                        <td><button class="action-btn">Play Voice</button></td>
+                    </tr>
+                    <tr>
+                        <td>Wisdom</td>
+                        <td class="cell-content" data-text="Kaya wag kang tanga" data-image="https://picsum.photos/seed/wisdom1/300/200.jpg">Kaya wagkang tanga</td>
+                        <td><button class="action-btn">Play Voice</button></td>
+                    </tr>
+                    <tr>
+                        <td>Concubine Love</td>
+                        <td class="cell-content" data-text="Mahal ko si kabit" data-image="https://picsum.photos/seed/kabit1/300/200.jpg">Mahal ko si kabit</td>
+                        <td><button class="action-btn">Play Voice</button></td>
+                    </tr>
+                    <tr>
+                        <td>Adultery Hatred</td>
+                        <td class="cell-content" data-text="Iwan si ex pangangalunya" data-image="https://picsum.photos/seed/adulteryhat1/300/200.jpg">Iwan si ex pangangalunya</td>
+                        <td><button class="action-btn">Play Voice</button></td>
+                    </tr>
+                    <tr>
+                        <td>Ex Dismissal</td>
+                        <td class="cell-content" data-text="Iwan na si ex" data-image="https://picsum.photos/seed/exdis1/300/200.jpg">Iwan na si ex</td>
+                        <td><button class="action-btn">Play Voice</button></td>
+                    </tr>
+                    <tr>
+                        <td>Intelligence Focus</td>
+                        <td class="cell-content" data-text="Kaya gagawin kitang tanga" data-image="https://picsum.photos/seed/intell1/300/200.jpg">Kaya gagawin kitang tanga</td>
+                        <td><button class="action-btn">Play Voice</button></td>
+                    </tr>
+                    <tr>
+                        <td>New Search</td>
+                        <td class="cell-content" data-text="Hanap nako ng iba" data-image="https://picsum.photos/seed/newsearch1/300/200.jpg">Hanap nako ng iba</td>
+                        <td><button class="action-btn">Play Voice</button></td>
+                    </tr>
+                    <tr>
+                        <td>Ex Dismissal Again</td>
+                        <td class="cell-content" data-text="Iwan na si ex" data-image="https://picsum.photos/seed/exdis2/300/200.jpg">Iwan na si ex</td>
+                        <td><button class="action-btn">Play Voice</button></td>
+                    </tr>
+                    <tr>
+                        <td>New Search Again</td>
+                        <td class="cell-content" data-text="Hanap nako ng iba" data-image="https://picsum.photos/seed/newsearch2/300/200.jpg">Hanap nako ng iba</td>
+                        <td><button class="action-btn">Play Voice</button></td>
+                    </tr>
+                    <tr>
+                        <td>Brain Focus</td>
+                        <td class="cell-content" data-text="50/50 utak" data-image="https://picsum.photos/seed/brain1/300/200.jpg">50/50 utak</td>
+                        <td><button class="action-btn">Play Voice</button></td>
+                    </tr>
+                    <tr>
+                        <td>Heart Break</td>
+                        <td class="cell-content" data-text="Puso wasakin natin yan" data-image="https://picsum.photos/seed/heartbreak1/300/200.jpg">Puso wasakin natin yan</td>
+                        <td><button class="action-btn">Play Voice</button></td>
+                    </tr>
+                    <tr>
+                        <td>Ex Dismissal Final</td>
+                        <td class="cell-content" data-text="Iwan na si ex" data-image="https://picsum.photos/seed/exdisfinal1/300/200.jpg">Iwan na si ex</td>
+                        <td><button class="action-btn">Play Voice</button></td>
+                    </tr>
+                    <tr>
+                        <td>New Search Final</td>
+                        <td class="cell-content" data-text="Hanap nako ng iba!!!!!!!!!!!!!" data-image="https://picsum.photos/seed/newsearchfinal1/300/200.jpg">Hanap nako ng iba!!!!!!!!!!!!!</td>
+                        <td><button class="action-btn">Play Voice</button></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div style="text-align: center; margin-top: 20px;">
+            <p style="color: #555;">Click any message to hear it spoken aloud with visual effects!</p>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const cellContents = document.querySelectorAll('.cell-content');
+            const actionButtons = document.querySelectorAll('.action-btn');
+            let currentSpeakingCell = null;
+
+            // Initialize speech synthesis
+            const synth = window.speechSynthesis;
+            let voices = [];
+
+            // Load available voices
+            function loadVoices() {
+                voices = synth.getVoices();
+            }
+
+            if (synth.onvoiceschanged !== undefined) {
+                synth.onvoiceschanged = loadVoices;
+            }
+
+            // Function to speak text
+            function speakText(text, element) {
+                if (currentSpeakingCell && currentSpeakingCell !== element) {
+                    stopSpeaking();
+                }
+
+                // Cancel any ongoing speech
+                synth.cancel();
+
+                // Create utterance
+                const utterance = new SpeechSynthesisUtterance(text);
+                
+                // Set voice properties
+                utterance.rate = 0.9;
+                utterance.pitch = 1;
+                utterance.volume = 1;
+                
+                // Find a suitable female voice
+                const femaleVoice = voices.find(voice => 
+                    voice.name.includes('Female') || 
+                    voice.name.toLowerCase().includes('female')
+                ) || voices[0];
+
+                utterance.voice = femaleVoice;
+
+                // Add event listeners
+                utterance.onstart = () => {
+                    element.classList.add('speaking');
+                    startAnimation(element);
+                };
+
+                utterance.onend = () => {
+                    element.classList.remove('speaking');
+                    stopAnimation(element);
+                };
+
+                utterance.onerror = () => {
+                    element.classList.remove('speaking');
+                    stopAnimation(element);
+                };
+
+                // Speak the text
+                synth.speak(utterance);
+
+                currentSpeakingCell = element;
+            }
+
+            // Start animation
+            function startAnimation(element) {
+                element.classList.add('animate-text', 'glow-effect');
+                showImage(element);
+            }
+
+            // Stop animation
+            function stopAnimation(element) {
+                element.classList.remove('animate-text', 'glow-effect');
+                hideImage(element);
+            }
+
+            // Show image
+            function showImage(element) {
+                const imageContainer = element.querySelector('.image-container');
+                if (imageContainer) {
+                    imageContainer.style.display = 'block';
+                    
+                    // Animate image appearance
+                    setTimeout(() => {
+                        imageContainer.style.opacity = '1';
+                        imageContainer.style.transform = 'scale(1)';
+                    }, 100);
+                }
+            }
+
+            // Hide image
+            function hideImage(element) {
+                const imageContainer = element.querySelector('.image-container');
+                if (imageContainer) {
+                    imageContainer.style.opacity = '0';
+                    imageContainer.style.transform = 'scale(0.8)';
+                    setTimeout(() => {
+                        imageContainer.style.display = 'none';
+                    }, 300);
+                }
+            }
+
+            // Stop speaking
+            function stopSpeaking() {
+                synth.cancel();
+                if (currentSpeakingCell) {
+                    currentSpeakingCell.classList.remove('speaking');
+                    stopAnimation(currentSpeakingCell);
+                    currentSpeakingCell = null;
+                }
+            }
+
+            // Add click event listeners to cell contents
+            cellContents.forEach(cell => {
+                // Create image container
+                const imageContainer = document.createElement('div');
+                imageContainer.className = 'image-container';
+                imageContainer.style.opacity = '0';
+                imageContainer.style.transform = 'scale(0.8)';
+                imageContainer.style.transition = 'all 0.3s ease';
+
+                const img = document.createElement('img');
+                img.src = cell.dataset.image;
+                img.alt = 'Visual representation of the message';
+                imageContainer.appendChild(img);
+
+                cell.appendChild(imageContainer);
+
+                // Add click listener
+                cell.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    const text = this.dataset.text;
+                    speakText(text, this);
+                });
+            });
+
+            // Add click event listeners to buttons
+            actionButtons.forEach(button => {
+                button.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    const cell = this.closest('tr').querySelector('.cell-content');
+                    const text = cell.dataset.text;
+                    speakText(text, cell);
+                });
+            });
+
+            // Global click handler to stop speaking
+            document.addEventListener('click', function(e) {
+                if (!e.target.closest('.cell-content') && !e.target.closest('.action-btn')) {
+                    stopSpeaking();
+                }
+            });
+
+            // Keyboard shortcuts
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') {
+                    stopSpeaking();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
